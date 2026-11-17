@@ -26,9 +26,12 @@ It can:
   assessment, observed hashtag/reach signals and suggested tags; and
 - append later performance observations without rewriting the original evidence; and
 - rank channel-relative outlier videos and cross-channel topic candidates without
-  inventing missing views, subscribers or market demand.
+  inventing missing views, subscribers or market demand; and
+- turn a verified 30-day corpus into an ARGUS Opportunity Studio package: up to
+  eight growing and eight declining small-channel topics, three source transcripts,
+  liked-comment evidence, an original-production brief and a pre-render copy check.
 
-Version `0.3.0a1` on `main` is an **alpha**. Its deterministic local path is covered by a
+Version `0.4.0a1` on `main` is an **alpha**. Its deterministic local path is covered by a
 cross-platform test suite on Linux, macOS and Windows CI. Public YouTube captions, comments
 and formats remain provider-dependent; acquisition failures are explicit rather
 than silently treated as complete evidence.
@@ -196,6 +199,65 @@ when the source exposed a follower count; missing fields remain explicitly unkno
 This is the deterministic ARGUS analysis layer. It does not bundle API credentials,
 scrape behind logins, or claim that an observed topic is profitable. Optional collectors
 and dashboards can consume the artifact without changing its evidence or formula.
+
+## ARGUS Opportunity Studio
+
+Create a quota-bounded metadata corpus with the official YouTube Data API. The key
+is read from the environment and never written to the corpus:
+
+```bash
+export YOUTUBE_API_KEY='set-this-outside-the-repository'
+youtube-forensics discover \
+  --query 'local AI agents' \
+  --query 'private AI workflow' \
+  --as-of '2026-11-17T00:00:00Z' \
+  --output discovery-2026-11-17
+```
+
+Discovery expands admitted channels through their uploads playlists so each candidate
+can be compared with its own channel baseline. It creates metadata-only verified
+evidence packages; collect transcripts and bounded comments for the selected videos
+with `analyse` before original synthesis.
+
+Build a production-research package after collecting a representative corpus. The
+default contract implements the requested gates: published within 30 days, fewer
+than 50,000 visible subscribers and at least 10× the video's leave-one-out channel
+baseline. It selects up to eight observed-growing and eight observed-declining
+topics, then opens the best three transcripts and liked comments for one topic:
+
+```bash
+youtube-forensics opportunity-studio \
+  --as-of '2026-11-17T00:00:00Z' \
+  --evidence jobs/channel-a-1 \
+  --evidence jobs/channel-a-2 \
+  --evidence jobs/channel-a-3 \
+  --evidence jobs/channel-b-1 \
+  --evidence jobs/channel-b-2 \
+  --evidence jobs/channel-b-3 \
+  --output opportunity-studio.json
+```
+
+The artifact records openings, durations, transcript text, liked public comments,
+the evidence-based trend verdict and the production requirements for an original
+script, voiceover, AI/stock/screen-recorded visuals, captions, timestamped edit
+notes, thumbnail, title and on-screen text. ARGUS prepares and verifies that brief;
+EIDOLUME/Einstein performs generation after review.
+
+Before production, check a model- or human-written draft for long exact source
+phrases. This is a useful copy guard, not a legal fair-use or originality ruling:
+
+```bash
+youtube-forensics script-check \
+  --studio opportunity-studio.json \
+  --script original-script.txt \
+  --output original-script-check.json
+```
+
+Trend labels are deliberately narrow. They compare recent-half and older-half
+signals inside the supplied corpus using current public views divided by video age.
+They are observations, not forecasts; incomplete discovery coverage can never prove
+that a niche is dead. For stronger trend confidence, collect scheduled snapshots
+instead of treating one current view count as historical analytics.
 
 ## Reliability and limitations
 

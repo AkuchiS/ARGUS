@@ -1,7 +1,7 @@
 ---
 name: youtube-forensics
 description: Analyse YouTube videos into cited reconstruction evidence.
-version: 0.2.0
+version: 0.4.0
 author: Jay Christian, Hermes Agent
 license: MIT
 platforms:
@@ -93,6 +93,14 @@ Report the access limitation and use an owner-supplied local file where appropri
    reviewable interpretations, not facts or publishing authority. If later performance metrics are
    available, use `youtube-forensics feedback` to append a hash-bound observation rather than
    editing the source receipt or recommendation.
+10. **Build an Opportunity Studio package when requested.** Assemble a representative,
+   verified corpus before running `opportunity-studio`; the default gates are 30 days,
+   channels below 50,000 visible subscribers and a 10× leave-one-out outlier. Inspect the
+   selected growing/declining topics and the three source transcripts. Have a model or human
+   write a genuinely new script from the evidence and a distinct angle, then run
+   `script-check` before handing the brief to EIDOLUME/Einstein. A trend label is an observed
+   corpus signal, not a forecast, and script-check is a phrase-overlap gate rather than a
+   legal conclusion.
 
 ## Pitfalls
 
@@ -113,3 +121,5 @@ Report the access limitation and use an owner-supplied local file where appropri
 - No secret, cookie, private Brain material, downloaded model or source video enters a public commit.
 - ARGUS intelligence cites the exact evidence receipt and states missing metrics as unknown.
 - Performance feedback cites the exact intelligence hash and never rewrites source evidence.
+- Opportunity Studio retains its source receipt hashes and excludes unknown subscriber/date data.
+- A script must pass the phrase-overlap gate and human review before production handoff.

@@ -41,6 +41,7 @@ def _video_record(metadata: dict[str, Any], receipt: str) -> dict[str, Any]:
         "view_count": views,
         "channel_follower_count": followers,
         "topics": topics,
+        "declared_topics": sorted(set(tags + categories)),
         "source_receipt": receipt,
     }
 
@@ -61,14 +62,10 @@ def _rank_outliers(records: list[dict[str, Any]], minimum_channel_samples: int) 
             peers = by_channel.get(record["channel_key"], [])
             record["channel_sample_size"] = len(peers)
             if len(peers) >= minimum_channel_samples and record["view_count"] is not None:
-                peer_views = [
-                    peer["view_count"] for peer in peers if peer is not record
-                ]
+                peer_views = [peer["view_count"] for peer in peers if peer is not record]
                 baseline = statistics.median(peer_views)
                 record["baseline_view_count"] = baseline
-                record["qualification"] = (
-                    "ZERO_CHANNEL_BASELINE" if baseline == 0 else "QUALIFIED"
-                )
+                record["qualification"] = "ZERO_CHANNEL_BASELINE" if baseline == 0 else "QUALIFIED"
                 if baseline > 0:
                     record["outlier_multiplier"] = round(record["view_count"] / baseline, 6)
         followers = record["channel_follower_count"]
@@ -88,9 +85,7 @@ def _topic_candidates(
     for topic, matches in topic_records.items():
         channels = {row["channel_key"] for row in matches if row["channel_key"]}
         qualified = [
-            row["outlier_multiplier"]
-            for row in matches
-            if row["outlier_multiplier"] is not None
+            row["outlier_multiplier"] for row in matches if row["outlier_multiplier"] is not None
         ]
         if len(channels) < minimum_topic_channels or not qualified:
             continue
@@ -140,8 +135,7 @@ def build_opportunity_radar(
         raise ValueError("Every evidence package must have a distinct receipt")
 
     records = [
-        _video_record(item["metadata"], item["receipt"]["receipt_sha256"])
-        for item in loaded
+        _video_record(item["metadata"], item["receipt"]["receipt_sha256"]) for item in loaded
     ]
     _rank_outliers(records, minimum_channel_samples)
     ranked = sorted(
@@ -157,9 +151,7 @@ def build_opportunity_radar(
         "source_id": sum(row["source_id"] is None for row in records),
         "channel": sum(row["channel_key"] is None for row in records),
         "view_count": sum(row["view_count"] is None for row in records),
-        "channel_follower_count": sum(
-            row["channel_follower_count"] is None for row in records
-        ),
+        "channel_follower_count": sum(row["channel_follower_count"] is None for row in records),
     }
     artifact = {
         "schema": OPPORTUNITY_SCHEMA,

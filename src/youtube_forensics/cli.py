@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import contextlib
 import json
+import os
 import shutil
 import sys
 from datetime import UTC, datetime
@@ -10,8 +11,10 @@ from pathlib import Path
 
 from . import __version__
 from .core import analyse_local_video, atomic_json, build_receipt, prepare_output, verify_job
+from .discovery import discover_youtube_metadata
 from .intelligence import build_feedback, build_intelligence
 from .opportunities import build_opportunity_radar
+from .opportunity_studio import build_opportunity_studio, validate_original_script
 from .youtube import canonical_youtube_url, collect_youtube, transcribe_local
 
 
@@ -213,6 +216,63 @@ def opportunities(args: argparse.Namespace) -> int:
     return 0
 
 
+def opportunity_studio(args: argparse.Namespace) -> int:
+    result = build_opportunity_studio(
+        [Path(path) for path in args.evidence],
+        as_of=args.as_of,
+        selected_topic=args.topic,
+        window_days=args.window_days,
+        max_subscribers=args.max_subscribers,
+        minimum_outlier=args.minimum_outlier,
+        picks_per_trend=args.picks_per_trend,
+    )
+    output = Path(args.output).expanduser()
+    if output.exists() or output.is_symlink():
+        raise ValueError("Opportunity Studio output must not already exist")
+    atomic_json(output, result)
+    print(json.dumps({"output": args.output, "artifact_sha256": result["artifact_sha256"]}))
+    return 0
+
+
+def discover(args: argparse.Namespace) -> int:
+    result = discover_youtube_metadata(
+        args.query,
+        Path(args.output),
+        api_key=os.environ.get(args.api_key_env, ""),
+        as_of=args.as_of,
+        window_days=args.window_days,
+        max_subscribers=args.max_subscribers,
+        max_results_per_query=args.max_results_per_query,
+        baseline_videos=args.baseline_videos,
+        timeout=args.network_timeout,
+    )
+    print(json.dumps(result, sort_keys=True))
+    return 0
+
+
+def script_check(args: argparse.Namespace) -> int:
+    studio_path = Path(args.studio).expanduser()
+    script_path = Path(args.script).expanduser()
+    for path, label, maximum in (
+        (studio_path, "Studio artifact", 25 * 1024 * 1024),
+        (script_path, "Script", 2 * 1024 * 1024),
+    ):
+        if not path.is_file() or path.is_symlink():
+            raise ValueError(f"{label} must be a regular non-symlink file")
+        if path.stat().st_size > maximum:
+            raise ValueError(f"{label} is too large")
+    studio = json.loads(studio_path.read_text(encoding="utf-8"))
+    result = validate_original_script(
+        script_path.read_text(encoding="utf-8"), studio, phrase_words=args.phrase_words
+    )
+    output = Path(args.output).expanduser()
+    if output.exists() or output.is_symlink():
+        raise ValueError("Script-check output must not already exist")
+    atomic_json(output, result)
+    print(json.dumps({"output": args.output, "status": result["status"]}))
+    return 0 if result["status"] == "PASS" else 2
+
+
 def parser() -> argparse.ArgumentParser:
     root = argparse.ArgumentParser(prog="youtube-forensics")
     root.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
@@ -325,6 +385,49 @@ def parser() -> argparse.ArgumentParser:
     )
     radar.add_argument("--output", required=True, help="New opportunity-radar JSON artifact")
     radar.set_defaults(func=opportunities)
+    discovery = commands.add_parser(
+        "discover", help="Build a verified small-channel YouTube metadata corpus"
+    )
+    discovery.add_argument("--query", action="append", required=True, help="Niche query")
+    discovery.add_argument("--as-of", required=True, help="RFC3339 upper bound")
+    discovery.add_argument("--window-days", type=int, default=30)
+    discovery.add_argument("--max-subscribers", type=int, default=50_000)
+    discovery.add_argument("--max-results-per-query", type=int, default=50)
+    discovery.add_argument("--baseline-videos", type=int, default=12)
+    discovery.add_argument("--network-timeout", type=float, default=20.0)
+    discovery.add_argument(
+        "--api-key-env",
+        default="YOUTUBE_API_KEY",
+        help="Environment variable containing the API key; its value is never persisted",
+    )
+    discovery.add_argument("--output", required=True, help="New discovery corpus directory")
+    discovery.set_defaults(func=discover)
+    studio = commands.add_parser(
+        "opportunity-studio",
+        help="Select growing/declining outlier topics and build an original-production brief",
+    )
+    studio.add_argument(
+        "--evidence",
+        action="append",
+        required=True,
+        help="Verified evidence package; repeat to build the 30-day corpus",
+    )
+    studio.add_argument("--as-of", required=True, help="RFC3339 upper bound for the 30-day window")
+    studio.add_argument("--topic", help="Selected growing/declining topic; default is top growing")
+    studio.add_argument("--window-days", type=int, default=30)
+    studio.add_argument("--max-subscribers", type=int, default=50_000)
+    studio.add_argument("--minimum-outlier", type=float, default=10.0)
+    studio.add_argument("--picks-per-trend", type=int, default=8)
+    studio.add_argument("--output", required=True, help="New Opportunity Studio JSON artifact")
+    studio.set_defaults(func=opportunity_studio)
+    original = commands.add_parser(
+        "script-check", help="Block source-like scripts before production handoff"
+    )
+    original.add_argument("--studio", required=True, help="Opportunity Studio JSON artifact")
+    original.add_argument("--script", required=True, help="Original script text file")
+    original.add_argument("--phrase-words", type=int, default=10)
+    original.add_argument("--output", required=True, help="New script-check JSON artifact")
+    original.set_defaults(func=script_check)
     return root
 
 
