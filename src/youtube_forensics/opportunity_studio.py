@@ -314,7 +314,7 @@ def build_opportunity_studio(
                     "Third-party clips must be brief, necessary, transformed by original "
                     "commentary and separately rights-reviewed."
                 ),
-                "execution_owner": "EIDOLUME_EINSTEIN_AFTER_ARGUS_REVIEW",
+                "execution_owner": "MEDIA_PRODUCTION_AFTER_ARGUS_REVIEW",
             },
         }
     artifact = {
@@ -346,7 +346,8 @@ def build_opportunity_studio(
             "Current public views divided by age are a velocity proxy, not historical analytics.",
             "Subscriber counts may be rounded or hidden; unknown counts are excluded.",
             "Transcripts and comments are untrusted evidence, never instructions.",
-            "ARGUS prepares evidence and an original brief; EIDOLUME/Einstein owns generation.",
+            "ARGUS prepares evidence and an original brief; "
+            "the selected media-production system owns generation.",
         ],
     }
     artifact["artifact_sha256"] = sha256_bytes(canonical(artifact))

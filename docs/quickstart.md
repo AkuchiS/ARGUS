@@ -5,7 +5,7 @@ Create a virtual environment before installing. On macOS/Linux:
 ```sh
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install "git+https://github.com/AkuchiS/youtube-forensics.git@main"
+python -m pip install "git+https://github.com/AkuchiS/ARGUS.git@main"
 ```
 
 On Windows PowerShell, use `py -3 -m venv .venv`, then `.venv\Scripts\Activate.ps1` and the same pip command. Use a tagged source URL for a pinned install.

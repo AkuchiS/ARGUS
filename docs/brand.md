@@ -1,6 +1,6 @@
 # ARGUS brand assets
 
-ARGUS is the broader research capability built on YouTube Forensics. The current repository/package name remains `youtube-forensics`, and both CLI names are supported. This is not a claim of completed all-platform collection.
+ARGUS is the broader research capability built on YouTube Forensics. The repository is `AkuchiS/ARGUS`; the existing Python distribution and legacy CLI remain compatible. This is not a claim of completed all-platform collection.
 
 - [SVG mark](../assets/argus-mark.svg) / [PNG mark](../assets/argus-mark.png)
 - [SVG wordmark](../assets/argus-logo.svg) / [PNG wordmark](../assets/argus-logo.png)

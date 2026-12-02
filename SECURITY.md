@@ -7,7 +7,7 @@ schema, but verification failures remain fail-closed.
 
 ## Reporting a vulnerability
 
-Use [GitHub private vulnerability reporting](https://github.com/AkuchiS/youtube-forensics/security/advisories/new).
+Use [GitHub private vulnerability reporting](https://github.com/AkuchiS/ARGUS/security/advisories/new).
 Do not place exploit details, private media, credentials, browser cookies or
 unredacted local paths in a public issue.
 

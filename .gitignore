@@ -7,3 +7,16 @@ dist/
 build/
 jobs/
 demo-output/
+
+# Local credentials, private media and analysis outputs never belong in source.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.mp4
+*.webm
+*.mkv
+*.m4a
+*.wav
+*.mp3

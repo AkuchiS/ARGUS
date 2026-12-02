@@ -1,22 +1,22 @@
 <p align="center"><img src="assets/social-preview.svg" alt="ARGUS — video evidence and content intelligence" width="100%"></p>
 
-# ARGUS · YouTube Forensics
+# ARGUS
 
 An [AkuchiS](https://github.com/AkuchiS) tool. **Simplify · Automate · Share.**
 
 **Turn public videos and local recordings into traceable evidence and original content research.**
 
-[![Tests](https://github.com/AkuchiS/youtube-forensics/actions/workflows/tests.yml/badge.svg)](https://github.com/AkuchiS/youtube-forensics/actions/workflows/tests.yml)
-[![CodeQL](https://github.com/AkuchiS/youtube-forensics/actions/workflows/codeql.yml/badge.svg)](https://github.com/AkuchiS/youtube-forensics/actions/workflows/codeql.yml)
-[![Release](https://img.shields.io/github/v/release/AkuchiS/youtube-forensics?include_prereleases&label=alpha)](https://github.com/AkuchiS/youtube-forensics/releases)
+[![Tests](https://github.com/AkuchiS/ARGUS/actions/workflows/tests.yml/badge.svg)](https://github.com/AkuchiS/ARGUS/actions/workflows/tests.yml)
+[![CodeQL](https://github.com/AkuchiS/ARGUS/actions/workflows/codeql.yml/badge.svg)](https://github.com/AkuchiS/ARGUS/actions/workflows/codeql.yml)
+[![Release](https://img.shields.io/github/v/release/AkuchiS/ARGUS?include_prereleases&label=alpha)](https://github.com/AkuchiS/ARGUS/releases)
 [![MIT](https://img.shields.io/badge/licence-MIT-8A2BE2)](LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.11%2B-9aafbf)](pyproject.toml)
 
-[Quick start](#quick-start) · [Research workflows](docs/workflows.md) · [Agent integration](docs/agents.md) · [Releases](https://github.com/AkuchiS/youtube-forensics/releases) · [Contributing](CONTRIBUTING.md)
+[Quick start](#quick-start) · [Research workflows](docs/workflows.md) · [Agent integration](docs/agents.md) · [Releases](https://github.com/AkuchiS/ARGUS/releases) · [Contributing](CONTRIBUTING.md)
 
-ARGUS is the research capability built on **YouTube Forensics**. The repository and
-Python package keep their existing name; `argus` and `youtube-forensics` run the same
-CLI. You can keep existing scripts and evidence packages.
+ARGUS is an AkuchiS tool for video evidence and content research. The repository is
+**AkuchiS/ARGUS**. The Python distribution and legacy `youtube-forensics` command
+remain compatible; `argus` is the primary CLI. Existing evidence packages still work.
 
 ## What you can do
 
@@ -29,7 +29,7 @@ CLI. You can keep existing scripts and evidence packages.
 | Find outlier topics | Channel-relative view baselines and cross-channel candidates from verified observations |
 | Develop an original angle | Opportunity Studio briefs, three-source transcript/comment evidence and a phrase-overlap check |
 
-**Current version: 0.4.0a2, alpha.** Local deterministic paths are tested; YouTube
+**Current version: 0.4.0a3, alpha.** Local deterministic paths are tested; YouTube
 availability still varies by video, endpoint and network. This is a research tool,
 not a finished video editor, autonomous publisher or all-platform scraper. A valid
 receipt verifies package integrity, not the truth of a video's claims.
@@ -39,11 +39,11 @@ receipt verifies package integrity, not the truth of a video's claims.
 Inside a Python 3.11+ virtual environment, install the current GitHub source:
 
 ```sh
-python -m pip install "git+https://github.com/AkuchiS/youtube-forensics.git@main"
+python -m pip install "git+https://github.com/AkuchiS/ARGUS.git@main"
 argus --version
 ```
 
-For reproducible installs, use a tag from [Releases](https://github.com/AkuchiS/youtube-forensics/releases)
+For reproducible installs, use a tag from [Releases](https://github.com/AkuchiS/ARGUS/releases)
 instead of `main`. Existing `youtube-forensics` commands remain supported.
 
 Collect public metadata, comments and available captions:
@@ -68,7 +68,7 @@ resume using `--resume`; remote-download continuation is not yet supported.
 Install the optional speech dependencies:
 
 ```sh
-python -m pip install "youtube-forensics[asr] @ git+https://github.com/AkuchiS/youtube-forensics.git@main"
+python -m pip install "youtube-forensics[asr] @ git+https://github.com/AkuchiS/ARGUS.git@main"
 argus analyse VIDEO_ID --output jobs/with-speech --download --asr-if-missing --asr-model small.en --retries 1
 ```
 
@@ -86,8 +86,8 @@ recover unavailable comments or bypass authentication/bot challenges.
 ### Try it without YouTube or an API key
 
 ```sh
-git clone https://github.com/AkuchiS/youtube-forensics.git
-cd youtube-forensics
+git clone https://github.com/AkuchiS/ARGUS.git
+cd ARGUS
 python examples/offline_demo.py --output demo-output
 ```
 
