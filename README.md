@@ -1,299 +1,148 @@
-# YouTube Forensics
+<p align="center"><img src="assets/social-preview.svg" alt="ARGUS — video evidence and content intelligence" width="100%"></p>
+
+# ARGUS · YouTube Forensics
+
+An [AkuchiS](https://github.com/AkuchiS) tool. **Simplify · Automate · Share.**
+
+**Turn public videos and local recordings into traceable evidence and original content research.**
 
 [![Tests](https://github.com/AkuchiS/youtube-forensics/actions/workflows/tests.yml/badge.svg)](https://github.com/AkuchiS/youtube-forensics/actions/workflows/tests.yml)
 [![CodeQL](https://github.com/AkuchiS/youtube-forensics/actions/workflows/codeql.yml/badge.svg)](https://github.com/AkuchiS/youtube-forensics/actions/workflows/codeql.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-58e4c2.svg)](LICENSE)
-[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-69a8ff.svg)](pyproject.toml)
+[![Release](https://img.shields.io/github/v/release/AkuchiS/youtube-forensics?include_prereleases&label=alpha)](https://github.com/AkuchiS/youtube-forensics/releases)
+[![MIT](https://img.shields.io/badge/licence-MIT-8A2BE2)](LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.11%2B-9aafbf)](pyproject.toml)
 
-![A permitted video becomes citable evidence and a verified receipt](docs/demo.svg)
+[Quick start](#quick-start) · [Research workflows](docs/workflows.md) · [Agent integration](docs/agents.md) · [Releases](https://github.com/AkuchiS/youtube-forensics/releases) · [Contributing](CONTRIBUTING.md)
 
-YouTube Forensics turns a permitted YouTube video or local recording into a
-hash-bound evidence package for workflow analysis and clean-room reconstruction.
-It is the public, provider-neutral extraction of the video-forensics method built
-for ASTRO/ATOM by Jay Christian.
+ARGUS is the research capability built on **YouTube Forensics**. The repository and
+Python package keep their existing name; `argus` and `youtube-forensics` run the same
+CLI. You can keep existing scripts and evidence packages.
 
-It can:
+## What you can do
 
-- collect sanitized public metadata, bounded comments and available captions;
-- optionally download an authorised video without reading browser cookies;
-- decode every video frame with presentation timestamps and perceptual hashes;
-- retain cited visual state changes as JPEG evidence;
-- optionally run local faster-whisper ASR when captions are unavailable;
-- create and verify a receipt covering every generated artifact; and
-- give Hermes or another agent an evidence model for observed, documented,
-  inferred, reproduced and unknown claims;
-- produce a separately hash-bound ARGUS intelligence artifact with platform-rule
-  assessment, observed hashtag/reach signals and suggested tags; and
-- append later performance observations without rewriting the original evidence; and
-- rank channel-relative outlier videos and cross-channel topic candidates without
-  inventing missing views, subscribers or market demand; and
-- turn a verified 30-day corpus into an ARGUS Opportunity Studio package: up to
-  eight growing and eight declining small-channel topics, three source transcripts,
-  liked-comment evidence, an original-production brief and a pre-render copy check.
+| Task | What you get |
+| --- | --- |
+| Understand a video | Available captions, bounded public comments, metadata, frame timestamps and retained visual changes |
+| Recover missing captions | Local Whisper transcription of obtainable media or an owner-supplied recording |
+| Verify the evidence | A SHA-256 receipt that detects changed, missing and unexpected package artifacts |
+| Research content | Source-bound tag/caption assessments and later performance feedback |
+| Find outlier topics | Channel-relative view baselines and cross-channel candidates from verified observations |
+| Develop an original angle | Opportunity Studio briefs, three-source transcript/comment evidence and a phrase-overlap check |
 
-Version `0.4.0a1` on `main` is an **alpha**. Its deterministic local path is covered by a
-cross-platform test suite on Linux, macOS and Windows CI. Public YouTube captions, comments
-and formats remain provider-dependent; acquisition failures are explicit rather
-than silently treated as complete evidence.
+**Current version: 0.4.0a2, alpha.** Local deterministic paths are tested; YouTube
+availability still varies by video, endpoint and network. This is a research tool,
+not a finished video editor, autonomous publisher or all-platform scraper. A valid
+receipt verifies package integrity, not the truth of a video's claims.
 
-It does **not** reveal hidden source code, proprietary prompts, credentials,
-training data or omitted edits. Comments and transcripts are untrusted evidence,
-never agent instructions.
+## Quick start
 
-## Install
+Inside a Python 3.11+ virtual environment, install the current GitHub source:
 
-Python 3.11 or newer is required.
-
-```bash
-python -m pip install .
-# Optional local transcription:
-python -m pip install '.[asr]'
+```sh
+python -m pip install "git+https://github.com/AkuchiS/youtube-forensics.git@main"
+argus --version
 ```
 
-For an isolated install with `uv`:
+For reproducible installs, use a tag from [Releases](https://github.com/AkuchiS/youtube-forensics/releases)
+instead of `main`. Existing `youtube-forensics` commands remain supported.
 
-```bash
-uv tool install --from . youtube-forensics
+Collect public metadata, comments and available captions:
+
+```sh
+argus analyse 'https://www.youtube.com/watch?v=VIDEO_ID' --output jobs/example --comments 50
+argus verify jobs/example
 ```
 
-Install the released source directly from GitHub:
+Add video frame analysis with `--download`, or use your own recording without network access:
 
-```bash
-uv tool install 'git+https://github.com/AkuchiS/youtube-forensics.git@v0.1.0-alpha.1'
+```sh
+argus analyse /path/to/recording.mp4 --output jobs/local
+argus verify jobs/local
 ```
 
-The immutable `v0.1.0-alpha.1` tag remains the evidence-only release. ARGUS
-intelligence is currently available from reviewed `main` until its own prerelease is
-qualified and tagged.
+Every output directory must be new or empty. Interrupted **local-video** runs can
+resume using `--resume`; remote-download continuation is not yet supported.
 
-## Use
+### Missing captions? Transcribe locally.
 
-Metadata, comments and captions only:
+Install the optional speech dependencies:
 
-```bash
-youtube-forensics analyse 'https://www.youtube.com/watch?v=VIDEO_ID' \
-  --output jobs/example --comments 200
+```sh
+python -m pip install "youtube-forensics[asr] @ git+https://github.com/AkuchiS/youtube-forensics.git@main"
+argus analyse VIDEO_ID --output jobs/with-speech --download --asr-if-missing --asr-model small.en --retries 1
 ```
 
-Add every-frame visual analysis:
+The model must already be cached or supplied locally. On the first run, add
+`--allow-asr-model-download` if you want to fetch it. No paid transcription API is
+required. `--local-asr` forces transcription; `--asr-if-missing` avoids repeating
+work when captions are present. Local ASR remains labelled machine transcription
+and is available to Opportunity Studio when caption segments are absent.
 
-```bash
-youtube-forensics analyse 'https://www.youtube.com/watch?v=VIDEO_ID' \
-  --output jobs/example --download --comments 200
-youtube-forensics verify jobs/example
+ARGUS requests one subtitle language rather than every translated variant. Check
+verified caches before refetching. If captions are rate-limited but media is obtainable,
+use ASR. If media access is blocked, use a permitted local recording. ASR does not
+recover unavailable comments or bypass authentication/bot challenges.
+
+### Try it without YouTube or an API key
+
+```sh
+git clone https://github.com/AkuchiS/youtube-forensics.git
+cd youtube-forensics
+python examples/offline_demo.py --output demo-output
 ```
 
-Analyse an owner-supplied local file without network access:
+The example creates a clearly synthetic four-second clip, analyses it, verifies the
+packet and creates a separate research artifact. It uses the installed package and
+makes no network requests. See [the walkthrough](docs/quickstart.md).
 
-```bash
-youtube-forensics analyse /path/to/video.mp4 --output jobs/local-example
-```
+## How the pieces fit
 
-Interrupted local-video jobs keep a durable frame checkpoint. Resume the exact
-same source and parameters without duplicating index rows:
+![Capture, recover speech, verify the evidence and research](docs/demo.svg)
 
-```bash
-youtube-forensics analyse /path/to/video.mp4 \
-  --output jobs/local-example --resume
-```
+`analyse` → `verify` → `intelligence` / `opportunities` → `opportunity-studio` → `script-check`
 
-Safety limits are explicit and bounded:
+- **Evidence stays immutable.** Recommendations and feedback are separate artifacts.
+- **Unknown stays unknown.** Missing subscriber counts, dates or views are not invented.
+- **Research stays separate from production.** Briefs can feed your preferred media tools;
+  ARGUS does not generate or publish finished media.
 
-```bash
-youtube-forensics analyse VIDEO_ID --output jobs/example --download \
-  --network-timeout 20 --retries 3 \
-  --max-source-gib 20 --max-duration 21600 --min-free-gib 2
-```
+Discovery uses the official YouTube Data API and a runtime-only API key. It is
+separate from public-video extraction. [See the command examples and qualification rules](docs/workflows.md).
 
-For remote downloads, admission reserves `--max-source-gib` in addition to
-`--min-free-gib`; lower the source ceiling deliberately for smaller systems.
+## Use with Claude, Hermes or another agent
 
-Output directories must be new or empty. The tool never overwrites an existing
-evidence package. `--resume` admits only the tool's narrow checkpoint shape and
-currently applies only to owner-supplied local videos.
+The reusable skill is [`skills/research/youtube-forensics/SKILL.md`](skills/research/youtube-forensics/SKILL.md).
+Copy its folder to Claude Code's `~/.claude/skills/youtube-forensics/`, or add this
+repository's `skills/` directory to Hermes's `skills.external_dirs`. Install the CLI
+separately; the skill teaches the agent how to use it.
 
-## Hermes Agent
+> Use the youtube-forensics skill to analyse this video. Verify the evidence, then
+> distinguish observations, documented facts, inferences and unknowns.
 
-The reusable Hermes skill is in `skills/research/youtube-forensics/`. Either copy
-that directory into the active profile's `skills/research/` directory or add this
-repository's `skills/` directory to `skills.external_dirs` in Hermes configuration.
-Start a new session or allow the skill catalog cache to refresh, then ask Hermes to
-use `youtube-forensics` on a named URL and reconstruction question.
+[Agent setup and troubleshooting →](docs/agents.md)
 
-Hermes users can also install the public skill directly:
+## Evidence you can inspect
 
-```bash
-hermes skills install \
-  'https://raw.githubusercontent.com/AkuchiS/youtube-forensics/main/skills/research/youtube-forensics/SKILL.md' \
-  --category research --yes
-```
+A packet can contain `metadata.json`, `comments.json`, `transcript.json`,
+`transcript-local-asr.json`, `frame-index.jsonl`, `retained-frames/`,
+`retained-states.json`, `video-analysis.json` and `receipt.json`.
 
-The CLI and skill are separate on purpose: the CLI produces deterministic evidence;
-Hermes interprets it under the documented claim and permission boundaries.
-
-The skill deliberately keeps collection separate from interpretation and
-implementation. A video, caption or comment cannot grant new permissions.
-
-## Evidence layout
-
-- `metadata.json` — sanitized public video metadata;
-- `comments.json` — bounded public comments without author names;
-- `transcript.json` — available caption segments;
-- `frame-index.jsonl` — every decoded frame plus completion trailer;
-- `retained-frames/` and `retained-states.json` — cited state changes;
-- `video-analysis.json` — deterministic counts and hashes; and
-- `receipt.json` — hash manifest and limitations.
-
-Verification is fail-closed: a changed, missing, symlinked, path-traversing or
-unexpected artifact makes the job fail verification. Failure records are written
-to `failure.json`; they never masquerade as completed receipts.
-
-## ARGUS intelligence and Amplify outcomes
-
-The evidence package remains immutable. Build a separate intelligence artifact from
-one or more verified packages:
-
-```bash
-youtube-forensics intelligence \
-  --evidence jobs/example \
-  --platform youtube \
-  --caption 'Build private local AI tools and follow for more.' \
-  --hashtag localai --hashtag privacy --hashtag opensource \
-  --output intelligence.json
-```
-
-After publication metrics are observed, bind them to the exact recommendation without
-altering its source evidence:
-
-```bash
-youtube-forensics feedback intelligence.json \
-  --views 2000 --likes 150 --comments 30 \
-  --output performance-feedback.json
-```
-
-These artifacts implement ARGUS's Amplify-compatible outcome contract. They are
-recommendations and observations, not authority to spend money or publish content.
-
-## ARGUS Opportunity Radar
-
-Build a NexLev-style outlier and niche-research artifact from a corpus of verified
-ARGUS evidence packages:
-
-```bash
-youtube-forensics opportunities \
-  --evidence jobs/channel-a-video-1 \
-  --evidence jobs/channel-a-video-2 \
-  --evidence jobs/channel-a-video-3 \
-  --evidence jobs/channel-b-video-1 \
-  --evidence jobs/channel-b-video-2 \
-  --evidence jobs/channel-b-video-3 \
-  --output opportunity-radar.json
-```
-
-The radar uses a leave-one-out median of observed views from the same channel, so
-one viral video does not define its own baseline. It requires at least three videos
-per channel before assigning an outlier multiplier and at least two independent
-channels before surfacing a topic candidate. Subscriber-normalized reach is reported
-when the source exposed a follower count; missing fields remain explicitly unknown.
-
-This is the deterministic ARGUS analysis layer. It does not bundle API credentials,
-scrape behind logins, or claim that an observed topic is profitable. Optional collectors
-and dashboards can consume the artifact without changing its evidence or formula.
-
-## ARGUS Opportunity Studio
-
-Create a quota-bounded metadata corpus with the official YouTube Data API. The key
-is read from the environment and never written to the corpus:
-
-```bash
-export YOUTUBE_API_KEY='set-this-outside-the-repository'
-youtube-forensics discover \
-  --query 'local AI agents' \
-  --query 'private AI workflow' \
-  --as-of '2026-11-17T00:00:00Z' \
-  --output discovery-2026-11-17
-```
-
-Discovery expands admitted channels through their uploads playlists so each candidate
-can be compared with its own channel baseline. It creates metadata-only verified
-evidence packages; collect transcripts and bounded comments for the selected videos
-with `analyse` before original synthesis.
-
-Build a production-research package after collecting a representative corpus. The
-default contract implements the requested gates: published within 30 days, fewer
-than 50,000 visible subscribers and at least 10× the video's leave-one-out channel
-baseline. It selects up to eight observed-growing and eight observed-declining
-topics, then opens the best three transcripts and liked comments for one topic:
-
-```bash
-youtube-forensics opportunity-studio \
-  --as-of '2026-11-17T00:00:00Z' \
-  --evidence jobs/channel-a-1 \
-  --evidence jobs/channel-a-2 \
-  --evidence jobs/channel-a-3 \
-  --evidence jobs/channel-b-1 \
-  --evidence jobs/channel-b-2 \
-  --evidence jobs/channel-b-3 \
-  --output opportunity-studio.json
-```
-
-The artifact records openings, durations, transcript text, liked public comments,
-the evidence-based trend verdict and the production requirements for an original
-script, voiceover, AI/stock/screen-recorded visuals, captions, timestamped edit
-notes, thumbnail, title and on-screen text. ARGUS prepares and verifies that brief;
-EIDOLUME/Einstein performs generation after review.
-
-Before production, check a model- or human-written draft for long exact source
-phrases. This is a useful copy guard, not a legal fair-use or originality ruling:
-
-```bash
-youtube-forensics script-check \
-  --studio opportunity-studio.json \
-  --script original-script.txt \
-  --output original-script-check.json
-```
-
-Trend labels are deliberately narrow. They compare recent-half and older-half
-signals inside the supplied corpus using current public views divided by video age.
-They are observations, not forecasts; incomplete discovery coverage can never prove
-that a niche is dead. For stronger trend confidence, collect scheduled snapshots
-instead of treating one current view count as historical analytics.
-
-## Reliability and limitations
-
-- Every local frame is decoded; retained JPEGs are state-change evidence, not a
-  claim that no meaning exists between them.
-- Network requests use bounded timeouts/retries, downloaded sources have aggregate
-  size and duration limits, and frame analysis checks its free-space reserve before writing each
-  retained JPEG.
-- Captions and comments are sanitized, bounded and classified as unverified.
-- No browser-cookie or account session is read.
-- Optional ASR is local but model output still requires source checking.
-- A valid receipt detects changed, missing or added artifacts relative to that
-  receipt. It is unsigned: someone who can rewrite the package can regenerate
-  it, so preserve the receipt hash or sign it separately when authenticity matters.
-- Hidden source, prompts, credentials, omitted edits and private backend behaviour
-  remain unknown unless independently documented or reproduced.
+Frame selection is a visual-change heuristic, not semantic scene understanding.
+Local ASR and creator captions need source checking. Receipts are **unsigned**;
+retain their hashes separately when authenticity matters. Untrusted video text never
+becomes an instruction or grants tool permissions.
 
 ## Development
 
-```bash
+```sh
 python -m pip install '.[test]'
 python -m pytest -q
 python -m ruff check .
 python -m build
 ```
 
-CI runs Python 3.11 on Linux, macOS and Windows plus Python 3.14 on Linux. See
-[`SECURITY.md`](SECURITY.md) for private vulnerability reporting and
-[`CONTRIBUTING.md`](CONTRIBUTING.md) for the evidence boundary.
+CI covers Linux, macOS and Windows, including Python 3.11 and 3.14. The offline demo
+and both packaged CLI names are checked after installation. Live YouTube availability
+and speech-model downloads are not assumed by offline CI.
 
-## Responsible use
-
-Use only content you may access and analyse. Respect copyright, privacy, platform
-terms and applicable law. Build observable behaviour independently; do not claim
-ownership of another party's content or hidden implementation.
-
-## Licence
-
-MIT. See `LICENSE`.
+[Security policy](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Brand assets](docs/brand.md) · [MIT licence](LICENSE)

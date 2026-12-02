@@ -31,6 +31,63 @@ def make_video(path: Path, frames: int = 8) -> None:
     output.close()
 
 
+def test_missing_caption_fallback_uses_local_model_without_network(monkeypatch, tmp_path):
+    source = tmp_path / "clip.mp4"
+    make_video(source)
+    calls = []
+
+    def local_asr(media, output, model, *, allow_model_download):
+        calls.append((media, model, allow_model_download))
+        core.atomic_json(output / "transcript-local-asr.json", {"segments": [{"text": "test"}]})
+        return {"segments": 1, "path": "transcript-local-asr.json"}
+
+    monkeypatch.setattr(cli, "transcribe_local", local_asr)
+    job = tmp_path / "job"
+    args = parser().parse_args(["analyse", str(source), "--output", str(job), "--asr-if-missing"])
+    assert analyse(args) == 0
+    assert len(calls) == 1 and calls[0][2] is False
+    assert core.verify_job(job)["verified"]
+
+
+def test_caption_fallback_refuses_url_without_media(tmp_path):
+    args = parser().parse_args(
+        ["analyse", "bc7QaDmLmoA", "--output", str(tmp_path / "job"), "--asr-if-missing"]
+    )
+    with pytest.raises(ValueError, match="requires --download"):
+        analyse(args)
+
+
+def test_existing_captions_skip_fallback_asr(monkeypatch, tmp_path):
+    source = tmp_path / "clip.mp4"
+    make_video(source)
+
+    def collect(_url, output, **_kwargs):
+        import shutil
+
+        shutil.copy2(source, output / "source.mp4")
+        core.atomic_json(output / "transcript.json", {"segments": [{"text": "caption"}]})
+        return {"media_path": "source.mp4", "transcript_segment_count": 1}
+
+    def unexpected(*_args, **_kwargs):
+        pytest.fail("A captioned video must not invoke fallback ASR")
+
+    monkeypatch.setattr(cli, "collect_youtube", collect)
+    monkeypatch.setattr(cli, "transcribe_local", unexpected)
+    args = parser().parse_args(
+        [
+            "analyse",
+            "bc7QaDmLmoA",
+            "--output",
+            str(tmp_path / "job"),
+            "--download",
+            "--asr-if-missing",
+            "--max-source-gib",
+            "0.01",
+        ]
+    )
+    assert analyse(args) == 0
+
+
 def test_interrupted_analysis_resumes_without_duplicate_rows(monkeypatch, tmp_path: Path) -> None:
     source = tmp_path / "source.mp4"
     job = tmp_path / "job"

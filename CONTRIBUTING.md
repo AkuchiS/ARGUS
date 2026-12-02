@@ -12,3 +12,5 @@ deterministic acceptance test.
 
 Do not add mechanisms for cookie theft, access-control bypass, mass scraping,
 automated platform engagement, or copying hidden proprietary implementation.
+
+After installing the built wheel, check both `argus --version` and `youtube-forensics --version`, then run `python examples/offline_demo.py --output demo-output` in a new directory. Keep illustration source SVGs alongside their PNG exports.

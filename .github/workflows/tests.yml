@@ -42,3 +42,5 @@ jobs:
           python -m pip check
           python -c "import glob,subprocess,sys; subprocess.check_call([sys.executable,'-m','pip','install','--force-reinstall',glob.glob('dist/*.whl')[0]])"
           youtube-forensics --version
+          argus --version
+          python examples/offline_demo.py --output demo-output

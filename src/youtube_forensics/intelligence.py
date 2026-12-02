@@ -198,9 +198,7 @@ def _tag_intelligence(posts: list[dict[str, Any]], platform: str) -> dict[str, A
         ),
     )
     if not ranked:
-        seed = " ".join(
-            part for post in posts for part in (post["title"], post["description"])
-        )
+        seed = " ".join(part for post in posts for part in (post["title"], post["description"]))
         ranked = _keywords(seed)
     return {
         "method": "document_frequency_then_mean_observed_reach",

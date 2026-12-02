@@ -10,7 +10,7 @@ body:
     id: version
     attributes:
       label: Version
-      placeholder: youtube-forensics 0.1.0a1
+      placeholder: argus 0.4.0a2
     validations:
       required: true
   - type: dropdown

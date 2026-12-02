@@ -95,8 +95,7 @@ def test_small_channel_samples_do_not_claim_outliers(tmp_path: Path) -> None:
     result = build_opportunity_radar(jobs)
     assert all(row["outlier_multiplier"] is None for row in result["ranked_videos"])
     assert all(
-        row["qualification"] == "INSUFFICIENT_CHANNEL_BASELINE"
-        for row in result["ranked_videos"]
+        row["qualification"] == "INSUFFICIENT_CHANNEL_BASELINE" for row in result["ranked_videos"]
     )
     assert result["topic_candidates"] == []
 

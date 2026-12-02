@@ -295,7 +295,8 @@ def collect_youtube(
         "skip_download": not download,
         "writesubtitles": True,
         "writeautomaticsub": True,
-        "subtitleslangs": [language, f"{language}.*"],
+        # One requested language avoids fetching every translated/alternate track.
+        "subtitleslangs": [language],
         "subtitlesformat": "json3/best",
         "getcomments": max_comments > 0,
         "socket_timeout": socket_timeout,
@@ -401,23 +402,26 @@ def transcribe_local(
         from faster_whisper import WhisperModel
     except ImportError as exc:
         raise RuntimeError("Local ASR requires the 'asr' extra") from exc
-    model = WhisperModel(
-        model_name,
-        device="auto",
-        compute_type="int8",
-        local_files_only=not allow_model_download,
-    )
-    rows, details = model.transcribe(str(media), vad_filter=True)
-    segments = [
-        {
-            "start": segment.start,
-            "duration": segment.end - segment.start,
-            "text": segment.text.strip(),
-            "classification": "LOCAL_ASR_UNVERIFIED",
-        }
-        for segment in rows
-        if segment.text.strip()
-    ]
+    try:
+        model = WhisperModel(
+            model_name,
+            device="auto",
+            compute_type="int8",
+            local_files_only=not allow_model_download,
+        )
+        rows, details = model.transcribe(str(media), vad_filter=True)
+        segments = [
+            {
+                "start": segment.start,
+                "duration": segment.end - segment.start,
+                "text": segment.text.strip(),
+                "classification": "LOCAL_ASR_UNVERIFIED",
+            }
+            for segment in rows
+            if segment.text.strip()
+        ]
+    except (OSError, ValueError, TypeError, RuntimeError) as exc:
+        raise RuntimeError(f"Local ASR failed ({type(exc).__name__}): {exc}") from exc
     model_path = Path(model_name).expanduser()
     model_label = model_path.name if model_path.is_absolute() or model_path.exists() else model_name
     value = {

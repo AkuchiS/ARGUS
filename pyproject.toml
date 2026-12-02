@@ -4,14 +4,14 @@ build-backend = "hatchling.build"
 
 [project]
 name = "youtube-forensics"
-version = "0.4.0a1"
+version = "0.4.0a2"
 description = "Turn permitted public media into hash-bound evidence and ARGUS intelligence."
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
 authors = [{name = "Jay Christian"}]
 dependencies = [
-  "av>=14",
+  "av>=18.1.1,<19",
   "yt-dlp>=2025.1.15",
 ]
 
@@ -19,8 +19,15 @@ dependencies = [
 asr = ["faster-whisper>=1.1"]
 test = ["build>=1.2", "numpy>=1.26", "pytest>=8", "ruff>=0.9"]
 
+[project.urls]
+Repository = "https://github.com/AkuchiS/youtube-forensics"
+Documentation = "https://github.com/AkuchiS/youtube-forensics#readme"
+Issues = "https://github.com/AkuchiS/youtube-forensics/issues"
+Changelog = "https://github.com/AkuchiS/youtube-forensics/releases"
+
 [project.scripts]
 youtube-forensics = "youtube_forensics.cli:main"
+argus = "youtube_forensics.cli:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/youtube_forensics"]

@@ -61,6 +61,10 @@ def analyse(args: argparse.Namespace) -> int:
 
         if args.resume and youtube_input:
             raise ValueError("--resume currently accepts owner-supplied local video only")
+        if args.asr_if_missing and youtube_input and not args.download:
+            raise ValueError(
+                "--asr-if-missing requires --download for a YouTube URL, or a local file"
+            )
         initial_free_gib = args.min_free_gib + (
             args.max_source_gib if youtube_input and args.download else 0
         )
@@ -106,7 +110,8 @@ def analyse(args: argparse.Namespace) -> int:
                 checkpoint_interval=args.checkpoint_interval,
                 min_free_bytes=int(args.min_free_gib * 1024**3),
             )
-            if args.local_asr:
+            captions_available = bool(acquisition and acquisition.get("transcript_segment_count"))
+            if args.local_asr or (args.asr_if_missing and not captions_available):
                 asr = transcribe_local(
                     media,
                     output,
@@ -297,6 +302,11 @@ def parser() -> argparse.ArgumentParser:
     )
     run.add_argument(
         "--local-asr", action="store_true", help="Run optional local faster-whisper transcription"
+    )
+    run.add_argument(
+        "--asr-if-missing",
+        action="store_true",
+        help="Use cached/local Whisper when captions are missing (URL requires --download)",
     )
     run.add_argument(
         "--asr-model", default="small.en", help="faster-whisper model used with --local-asr"

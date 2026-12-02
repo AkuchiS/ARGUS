@@ -6,9 +6,31 @@ from pathlib import Path
 import pytest
 
 from youtube_forensics.core import atomic_json, build_receipt
-from youtube_forensics.opportunity_studio import build_opportunity_studio, validate_original_script
+from youtube_forensics.opportunity_studio import (
+    _transcript,
+    build_opportunity_studio,
+    validate_original_script,
+)
 
 AS_OF = datetime(2026, 11, 17, 0, 0, tzinfo=UTC)
+
+
+def test_studio_reads_recovered_asr_and_binds_its_actual_hash(tmp_path):
+    from youtube_forensics.core import sha256_file
+
+    atomic_json(tmp_path / "transcript.json", {"segments": []})
+    source = tmp_path / "transcript-local-asr.json"
+    atomic_json(source, {"segments": [{"text": "Recovered original speech"}]})
+    result = _transcript(tmp_path)
+    assert result["text"] == "Recovered original speech"
+    assert result["source_artifact"] == source.name
+    assert result["sha256"] == sha256_file(source)
+
+
+def test_studio_prefers_existing_captions_over_local_asr(tmp_path):
+    atomic_json(tmp_path / "transcript.json", {"segments": [{"text": "Caption"}]})
+    atomic_json(tmp_path / "transcript-local-asr.json", {"segments": [{"text": "ASR"}]})
+    assert _transcript(tmp_path)["text"] == "Caption"
 
 
 def evidence(

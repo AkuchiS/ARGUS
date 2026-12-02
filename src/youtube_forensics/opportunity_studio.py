@@ -60,10 +60,17 @@ def _load_json(path: Path, *, maximum_bytes: int = 20 * 1024 * 1024) -> dict[str
 
 
 def _transcript(job: Path, *, maximum_chars: int = 50_000) -> dict[str, Any]:
-    value = _load_json(job / "transcript.json")
+    source = job / "transcript.json"
+    value = _load_json(source)
     segments = value.get("segments") or []
     if not isinstance(segments, list):
         raise ValueError("transcript.json segments must be a list")
+    if not segments and (job / "transcript-local-asr.json").exists():
+        source = job / "transcript-local-asr.json"
+        value = _load_json(source)
+        segments = value.get("segments") or []
+        if not isinstance(segments, list):
+            raise ValueError("Local ASR segments must be a list")
     pieces = []
     for segment in segments:
         if isinstance(segment, dict):
@@ -78,7 +85,8 @@ def _transcript(job: Path, *, maximum_chars: int = 50_000) -> dict[str, Any]:
         "opening": retained[:500],
         "text": retained,
         "truncated": len(retained) < len(full_text),
-        "sha256": sha256_file(job / "transcript.json") if value else None,
+        "sha256": sha256_file(source) if value else None,
+        "source_artifact": source.name,
     }
 
 
