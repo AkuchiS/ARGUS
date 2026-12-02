@@ -142,6 +142,7 @@ def test_studio_selects_small_channel_ten_x_topics_and_three_sources(tmp_path: P
     assert all(row["transcript"]["word_count"] > 10 for row in analysis["selected_videos"])
     assert analysis["structural_comparison"]["viewer_likes"][0][0]["like_count"] == 12
     assert "voiceover" in analysis["creative_brief"]["required_outputs"]
+    assert analysis["creative_brief"]["execution_owner"] == "MEDIA_PRODUCTION_AFTER_ARGUS_REVIEW"
 
 
 def test_studio_is_deterministic_and_topic_must_be_selected_candidate(tmp_path: Path) -> None:

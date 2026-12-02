@@ -43,5 +43,5 @@ requested discovery and production-brief contract independently.
 - Channel baselines use recent uploads, not views/subscribers alone.
 - Growth/decline is labelled as an observed corpus signal. Scheduled snapshots are required
   before claiming historical view acceleration.
-- ARGUS prepares the evidence and original-production brief. EIDOLUME/Einstein performs
+- ARGUS prepares the evidence and original-production brief. the selected media-production system performs
   media generation only after originality and human review.

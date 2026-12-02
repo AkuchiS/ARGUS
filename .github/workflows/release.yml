@@ -67,4 +67,4 @@ jobs:
           gh release create "$GITHUB_REF_NAME" dist/*
           --verify-tag --prerelease
           --notes-file "docs/releases/$GITHUB_REF_NAME.md"
-          --title "ARGUS / YouTube Forensics $GITHUB_REF_NAME"
+          --title "ARGUS $GITHUB_REF_NAME"

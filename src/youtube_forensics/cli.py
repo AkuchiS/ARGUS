@@ -279,7 +279,7 @@ def script_check(args: argparse.Namespace) -> int:
 
 
 def parser() -> argparse.ArgumentParser:
-    root = argparse.ArgumentParser(prog="youtube-forensics")
+    root = argparse.ArgumentParser(prog="argus")
     root.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     commands = root.add_subparsers(dest="command", required=True)
     run = commands.add_parser(
@@ -446,7 +446,7 @@ def main() -> None:
         args = parser().parse_args()
         raise SystemExit(args.func(args))
     except (OSError, ValueError, RuntimeError) as exc:
-        print(f"youtube-forensics: {exc}", file=sys.stderr)
+        print(f"argus: {exc}", file=sys.stderr)
         raise SystemExit(1) from exc
 
 
